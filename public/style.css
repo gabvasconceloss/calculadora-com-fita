@@ -1,3 +1,9 @@
+/* Fontes hospedadas junto com o app (licença OFL em fonts/), para funcionar offline. */
+@font-face { font-family: "Chivo Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/chivo-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chivo Mono"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/chivo-mono-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Familjen Grotesk"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/familjen-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Familjen Grotesk"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/familjen-grotesk-latin-700-normal.woff2") format("woff2"); }
+
 /* Calculadora de mesa com fita de papel.
  * Gabinete verde-petróleo, visor LCD esverdeado, tecla = âmbar, fita com tinta preta e vermelha. */
 :root {
@@ -64,15 +70,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- Layout ---------- */
 .desk {
+  --pad: clamp(16px, 4vw, 40px);
   max-width: 880px;
   margin: 0 auto;
-  padding: clamp(16px, 4vw, 40px);
+  padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
+    max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
   display: grid;
   gap: 24px;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "head" "machine" "printer";
 }
-.head { grid-area: head; }
+.head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.head-text { min-width: 0; }
+.install {
+  padding: 7px 16px;
+  border: 1.5px solid var(--ring);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+}
+.install[hidden] { display: none; }
+.install:hover { background: rgba(14, 59, 65, 0.08); }
+.install:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .machine { grid-area: machine; }
 .printer { grid-area: printer; }
 @media (min-width: 860px) {

@@ -1,24 +1,50 @@
 # Calculadora com fita
 
-Calculadora de mesa no navegador. Cada conta feita com `=` é impressa numa fita de papel e gravada em um banco de dados, então o histórico continua lá quando você volta.
+Calculadora de mesa no navegador, instalável como app (PWA) e com funcionamento offline. Cada conta feita com `=` é impressa numa fita de papel e gravada em um banco de dados, então o histórico continua lá quando você volta.
 
 - Front-end em HTML, CSS e JavaScript puros, sem build e sem dependências.
-- Back-end em Node.js (sem pacotes externos) com SQLite, usando o módulo embutido `node:sqlite`.
+- Banco: **IndexedDB** no próprio aparelho (padrão) ou **SQLite** num servidor Node (opcional).
+- PWA: manifest, service worker, ícones (incluindo maskable) e botão "Instalar app".
 - Teclado: dígitos, `,` ou `.`, `+ - * /`, `Enter` para `=`, `Backspace` para apagar, `Esc` para limpar, `%`.
 - Clique numa linha da fita para reaproveitar o resultado.
 
-## Rodar
+## Hospedagem gratuita (GitHub Pages)
+
+A pasta `public/` é um site 100% estático, então qualquer hospedagem gratuita serve. O caminho mais curto:
+
+1. Crie um repositório no GitHub e envie este projeto para a branch `main`.
+2. No repositório, abra **Settings > Pages** e em **Source** escolha **GitHub Actions**.
+3. Pronto: a cada push em `main`, o workflow `.github/workflows/pages.yml` roda os testes e publica `public/`. O endereço sai em `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
+
+Outras opções sem servidor, todas gratuitas:
+
+- **Cloudflare Pages** ou **Netlify**: aponte para o repositório com diretório de publicação `public` e sem comando de build, ou arraste a pasta `public` na tela de deploy manual.
+- **Vercel**: importe o repositório e defina `public` como Output Directory.
+
+O app usa caminhos relativos, então funciona na raiz do domínio e em subpasta (como o `/NOME-DO-REPO/` do GitHub Pages). O service worker só funciona em HTTPS, que essas hospedagens já entregam.
+
+### Instalar e usar offline
+
+Abra o endereço no Chrome, Edge ou Safari e use **Instalar app** (botão no topo da página, ou menu do navegador; no iPhone, Compartilhar > Adicionar à Tela de Início). Depois da primeira visita o app abre sem internet.
+
+Uma versão nova do site aparece na abertura seguinte à publicação (o service worker atualiza o cache em segundo plano). Se mudar a lista `SHELL` em `public/sw.js`, troque `VERSION`.
+
+### Sobre o banco no aparelho
+
+O IndexedDB guarda a fita no navegador de cada pessoa: não sincroniza entre aparelhos, e limpar os dados do site apaga o histórico. Guarda as 200 contas mais recentes e mostra as 50 últimas.
+
+## Rodar localmente
 
 Requer Node 22.13 ou mais novo.
 
 ```bash
-npm start            # http://localhost:3000
-npm test             # lógica da calculadora e API
+npm start     # http://localhost:3000, com SQLite no servidor
+npm test      # lógica, API e arquivos do PWA
 ```
 
-Variáveis de ambiente: `PORT` (padrão 3000), `HOST` (padrão 0.0.0.0) e `DB_PATH` (padrão `data/calculadora.db`).
+O servidor responde a `/config.js` com `storage: "api"`, e o mesmo front-end passa a gravar em SQLite em vez do IndexedDB. Variáveis de ambiente: `PORT` (padrão 3000), `HOST` (padrão 0.0.0.0) e `DB_PATH` (padrão `data/calculadora.db`). Para testar só o modo estático, sirva a pasta `public` com qualquer servidor de arquivos, por exemplo `python3 -m http.server -d public`.
 
-## API
+### API (modo com servidor)
 
 Todas as rotas exigem o cabeçalho `X-Client-Id` (8 a 64 letras, números ou hífens). O navegador cria esse identificador sozinho e o guarda no `localStorage`; cada identificador enxerga só a própria fita.
 
@@ -28,24 +54,27 @@ Todas as rotas exigem o cabeçalho `X-Client-Id` (8 a 64 letras, números ou hí
 | POST | `/api/history` | Grava `{ "expression": "2 + 3 × 4", "result": "14" }` |
 | DELETE | `/api/history` | Apaga a fita |
 
-O servidor valida o formato da conta e do resultado e guarda no máximo 200 linhas por identificador.
-
 ## Estrutura
 
 ```
-public/            front-end (index.html, style.css, calc.js, app.js, storage-api.js)
-server.mjs         servidor HTTP + SQLite
-test/              testes com node:test
-artifact/          armazenamento alternativo (banco de artifacts do Claude)
-scripts/           build-artifact.mjs
+public/                site estático (é o que vai para a hospedagem)
+  index.html, style.css, app.js, calc.js
+  config.js            escolhe o banco: "idb" (padrão) ou "api"
+  storage*.js          IndexedDB, cliente da API e seletor
+  manifest.webmanifest, sw.js, pwa.js, icons/, fonts/
+server.mjs             servidor opcional: arquivos estáticos + SQLite
+test/                  testes com node:test
+artifact/, scripts/    versão para artifact do Claude e geração dos ícones
+icons-src/             SVG de origem do ícone maskable
+.github/workflows/     deploy no GitHub Pages
 ```
 
 `public/calc.js` é a lógica pura (sem DOM), usada pelo navegador e pelos testes.
 
-## Versão publicada como artifact
+## Ícones e fontes
 
-`npm run build:artifact` gera `dist/artifact.html`: a mesma interface em um arquivo só, com `artifact/storage-claude.js` no lugar de `storage-api.js`. Nela, o histórico fica no banco do próprio artifact, numa lista privada de cada pessoa.
+Os PNGs de `public/icons/` são gerados dos SVGs com `python3 scripts/make-icons.py` (precisa de `playwright`). As fontes Chivo Mono e Familjen Grotesk estão em `public/fonts/`, sob a licença SIL OFL (cópias em `LICENSE-*.txt`).
 
-## Publicar o servidor
+## Versão para artifact do Claude
 
-Qualquer host que rode Node 22.13+ serve (Render, Railway, Fly.io, VPS). Comando de início: `npm start`. Aponte `DB_PATH` para um disco persistente, senão o histórico some a cada novo deploy.
+`npm run build:artifact` gera `dist/artifact.html`: a mesma interface em um arquivo só, com o banco do próprio artifact e sem as partes de PWA (artifacts não aceitam service worker).

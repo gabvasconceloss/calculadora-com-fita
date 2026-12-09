@@ -33,9 +33,10 @@
     return res.status === 204 ? null : res.json();
   }
 
-  root.CalcStorage = {
+  root.CalcStorageAPI = {
     async open() {
       return {
+        label: 'no servidor',
         list: () => request('GET'),
         add: (entry) => request('POST', { expression: entry.expression, result: entry.result }),
         clear: () => request('DELETE'),

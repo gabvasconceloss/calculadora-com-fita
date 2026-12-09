@@ -19,6 +19,8 @@
   let pending = 0;
   let failed = false;
 
+  const where = () => (store && store.label) || 'no banco de dados';
+
   function setStatus(kind, text) {
     statusEl.dataset.kind = kind;
     statusEl.textContent = text;
@@ -134,7 +136,7 @@
     }
     if (pending === 0) {
       if (failed) setStatus('error', 'Não foi possível salvar. A conta fica só nesta página até a conexão voltar.');
-      else setStatus('ok', 'Salvo no banco de dados');
+      else setStatus('ok', 'Salvo ' + where());
     }
   }
 
@@ -147,7 +149,7 @@
     try {
       await store.clear();
       failed = false;
-      setStatus('ok', 'Fita limpa no banco de dados');
+      setStatus('ok', 'Fita limpa ' + where());
     } catch (err) {
       entries = previous;
       renderTape();
@@ -176,7 +178,7 @@
       const known = new Set(entries.map((e) => e.id));
       entries = entries.concat(saved.filter((e) => !known.has(String(e.id)))).slice(0, TAPE_LIMIT);
       renderTape();
-      if (pending === 0) setStatus('ok', 'Salvo no banco de dados');
+      if (pending === 0) setStatus('ok', 'Salvo ' + where());
     } catch (err) {
       setStatus('error', 'Não foi possível carregar a fita salva. As novas contas ainda serão gravadas.');
     }

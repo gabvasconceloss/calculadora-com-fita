@@ -71,3 +71,16 @@ test('serve a página e bloqueia caminhos fora de public', async () => {
     server.close();
   }
 });
+
+test('o servidor força o armazenamento "api" e a hospedagem estática usa "idb"', async () => {
+  const { server, base } = await start();
+  try {
+    const fromServer = await (await fetch(base + '/config.js')).text();
+    assert.match(fromServer, /storage: "api"/);
+  } finally {
+    server.close();
+  }
+  const { readFile } = await import('node:fs/promises');
+  const fromDisk = await readFile(new URL('../public/config.js', import.meta.url), 'utf8');
+  assert.match(fromDisk, /storage: 'idb'/);
+});

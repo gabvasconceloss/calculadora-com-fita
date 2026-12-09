@@ -140,6 +140,13 @@ export function buildServer({ db, publicDir = join(here, 'public') }) {
     try {
       const { pathname } = new URL(req.url, 'http://localhost');
       if (pathname === '/api/history') return await api(req, res);
+      // Com este servidor, o front-end grava no SQLite em vez do IndexedDB.
+      if (pathname === '/config.js') {
+        return send(res, 200, 'window.CALC_CONFIG = { storage: "api" };\n', {
+          'Content-Type': MIME['.js'],
+          'Cache-Control': 'no-cache',
+        });
+      }
       return await staticFile(req, res, pathname);
     } catch (err) {
       const status = err.status ?? 500;
