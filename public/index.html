@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora com fita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;600&family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="desk">
+  <header class="head">
+    <h1>Calculadora</h1>
+    <p>Cada conta é impressa na fita e guardada no banco de dados.</p>
+  </header>
+
+  <section class="machine" aria-label="Calculadora">
+    <div class="lcd">
+      <div class="lcd-expr" id="expr" aria-hidden="true"></div>
+      <output class="lcd-main" id="display" data-size="l">0</output>
+    </div>
+    <div class="keys" id="keys">
+      <button type="button" class="k util clear" data-key="C" aria-label="Limpar tudo">C</button>
+      <button type="button" class="k util" data-key="back" aria-label="Apagar o último dígito">⌫</button>
+      <button type="button" class="k util" data-key="pct" aria-label="Porcentagem">%</button>
+      <button type="button" class="k op" data-key="/" aria-label="Dividir">÷</button>
+
+      <button type="button" class="k" data-key="7">7</button>
+      <button type="button" class="k" data-key="8">8</button>
+      <button type="button" class="k" data-key="9">9</button>
+      <button type="button" class="k op" data-key="*" aria-label="Multiplicar">×</button>
+
+      <button type="button" class="k" data-key="4">4</button>
+      <button type="button" class="k" data-key="5">5</button>
+      <button type="button" class="k" data-key="6">6</button>
+      <button type="button" class="k op" data-key="-" aria-label="Subtrair">−</button>
+
+      <button type="button" class="k" data-key="1">1</button>
+      <button type="button" class="k" data-key="2">2</button>
+      <button type="button" class="k" data-key="3">3</button>
+      <button type="button" class="k op" data-key="+" aria-label="Somar">+</button>
+
+      <button type="button" class="k util" data-key="neg" aria-label="Inverter o sinal">±</button>
+      <button type="button" class="k" data-key="0">0</button>
+      <button type="button" class="k" data-key="." aria-label="Vírgula">,</button>
+      <button type="button" class="k equals" data-key="=" aria-label="Igual">=</button>
+    </div>
+  </section>
+
+  <section class="printer" aria-label="Fita de contas">
+    <div class="slot">
+      <h2>Fita</h2>
+      <button type="button" class="clear-tape" id="clear-tape" disabled>Limpar fita</button>
+    </div>
+    <div class="paper">
+      <ol class="tape" id="tape"></ol>
+      <p class="empty" id="empty">A fita está vazia. Faça uma conta e aperte = para imprimir a primeira linha.</p>
+    </div>
+    <p class="status" id="status" role="status" data-kind="saving"></p>
+  </section>
+</main>
+<script src="calc.js"></script>
+<script src="storage-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "calculadora-com-fita",
+  "version": "1.0.0",
+  "description": "Calculadora com fita de papel e histórico salvo em SQLite.",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "build:artifact": "node scripts/build-artifact.mjs"
+  }
+}

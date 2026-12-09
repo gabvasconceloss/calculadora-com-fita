@@ -1,0 +1,287 @@
+/* Calculadora de mesa com fita de papel.
+ * Gabinete verde-petróleo, visor LCD esverdeado, tecla = âmbar, fita com tinta preta e vermelha. */
+:root {
+  --page: #e4e9ea;
+  --ink: #14292d;
+  --ink-soft: #4b6166;
+  --ring: #0e3b41;
+
+  --case: #17555c;
+  --case-edge: #0f3f45;
+  --slit: #07262a;
+
+  --lcd: #c9d8c4;
+  --lcd-ink: #12302b;
+  --lcd-dim: #4f6a5f;
+
+  --key: #f1f4f3;
+  --key-ink: #13363b;
+  --key-base: #0a2b30;
+  --op: #0e3b41;
+  --op-ink: #e6f1ef;
+  --util: #a9c3bf;
+  --util-ink: #0e2e33;
+  --clear: #c8402b;
+  --equals: #f2b134;
+  --equals-ink: #2a1f00;
+
+  --paper: #f8f9f6;
+  --paper-ink: #1b2a2d;
+  --paper-dim: #5a6e72;
+  --paper-line: #b9c4c0;
+  --red-ink: #b8231a;
+
+  --ok: #2f8f5b;
+  --bad: #b8231a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0e1a1c;
+    --ink: #e2eceb;
+    --ink-soft: #9db4b6;
+    --ring: #e2eceb;
+    --case: #1e6b73;
+    --case-edge: #12474d;
+    --ok: #5cc98d;
+    --bad: #ff8a80;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+  line-height: 1.5;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- Layout ---------- */
+.desk {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 40px);
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "machine" "printer";
+}
+.head { grid-area: head; }
+.machine { grid-area: machine; }
+.printer { grid-area: printer; }
+@media (min-width: 860px) {
+  .desk {
+    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-areas: "head head" "machine printer";
+    column-gap: 36px;
+  }
+  /* A fita acompanha a altura da calculadora e rola por dentro. */
+  .printer { contain: size; }
+}
+
+.head h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.head p { margin: 0; color: var(--ink-soft); max-width: 46ch; }
+
+/* ---------- Calculadora ---------- */
+.machine {
+  background: var(--case);
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: 0 3px 0 var(--case-edge), 0 22px 34px -14px rgba(8, 35, 40, 0.5);
+}
+.lcd {
+  background: var(--lcd);
+  color: var(--lcd-ink);
+  border-radius: 12px;
+  padding: 12px 16px 10px;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 18px;
+  box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.28);
+}
+.lcd-expr {
+  min-height: 1.4em;
+  max-width: 100%;
+  font-family: "Chivo Mono", ui-monospace, monospace;
+  font-size: 0.9rem;
+  color: var(--lcd-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lcd-main {
+  max-width: 100%;
+  font-family: "Chivo Mono", ui-monospace, monospace;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 2.7rem;
+}
+.lcd-main[data-size="m"] { font-size: 2.2rem; }
+.lcd-main[data-size="s"] { font-size: 1.8rem; }
+.lcd-main[data-size="xs"] { font-size: 1.45rem; }
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+}
+.keys .k {
+  height: 60px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--key);
+  color: var(--key-ink);
+  font-size: 1.45rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--key-base);
+  transition: transform 60ms, box-shadow 60ms;
+}
+.keys .k:active { transform: translateY(4px); box-shadow: 0 0 0 var(--key-base); }
+.keys .op { background: var(--op); color: var(--op-ink); }
+.keys .util { background: var(--util); color: var(--util-ink); }
+.keys .clear { background: var(--clear); color: #fff; }
+.keys .equals { background: var(--equals); color: var(--equals-ink); }
+.keys .k:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---------- Fita ---------- */
+.printer { display: flex; flex-direction: column; min-width: 0; }
+.slot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  background: var(--case);
+  color: #fff;
+  border-radius: 16px 16px 6px 6px;
+  box-shadow: 0 3px 0 var(--case-edge);
+}
+.slot::after { /* a fenda por onde o papel sai */
+  content: "";
+  position: absolute;
+  left: 14px; right: 14px; bottom: 6px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--slit);
+}
+.slot h2 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.01em; }
+.clear-tape {
+  padding: 4px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.clear-tape:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.clear-tape:disabled { opacity: 0.45; cursor: default; }
+.clear-tape:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.paper {
+  position: relative;
+  z-index: 1;
+  margin: -4px 18px 0;
+  background: var(--paper);
+  color: var(--paper-ink);
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 0 0 4px 4px;
+}
+.paper::before, .paper::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 22px;
+  pointer-events: none;
+  z-index: 1;
+}
+.paper::before { top: 0; background: linear-gradient(rgba(0, 0, 0, 0.16), transparent); }
+.paper::after { bottom: 0; background: linear-gradient(transparent, var(--paper)); }
+
+.tape {
+  list-style: none;
+  margin: 0;
+  padding: 10px 14px 24px;
+  overflow-y: auto;
+  max-height: 400px;
+  scrollbar-width: thin;
+}
+@media (min-width: 860px) {
+  .tape { position: absolute; inset: 0; max-height: none; }
+}
+.tape li { border-bottom: 1px dashed var(--paper-line); }
+.tape li:last-child { border-bottom: 0; }
+.tape li.print { animation: feed 420ms steps(8, end); }
+@keyframes feed {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+.line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  width: 100%;
+  padding: 10px 4px 9px;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-family: "Chivo Mono", ui-monospace, monospace;
+}
+.line:hover { background: rgba(18, 48, 43, 0.06); }
+.line:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; }
+.line .t-time { font-size: 0.72rem; color: var(--paper-dim); text-align: left; align-self: center; }
+.line .t-expr { font-size: 0.85rem; color: var(--paper-dim); overflow-wrap: anywhere; }
+.line .t-result { grid-column: 1 / -1; font-size: 1.35rem; font-weight: 600; overflow-wrap: anywhere; }
+.line .t-result::before { content: "= "; font-weight: 400; color: var(--paper-dim); }
+.line.neg .t-result { color: var(--red-ink); }
+
+.empty {
+  margin: 0;
+  padding: 20px 18px;
+  max-width: 30ch;
+  color: var(--paper-dim);
+  font-size: 0.95rem;
+}
+.empty[hidden] { display: none; }
+
+.status {
+  margin: 12px 4px 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.status::before {
+  content: "";
+  flex: none;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  transform: translateY(-1px);
+}
+.status[data-kind="ok"]::before { background: var(--ok); }
+.status[data-kind="error"]::before { background: var(--bad); }
+.status[data-kind="error"] { color: var(--bad); }
